@@ -117,7 +117,9 @@ export class WebSocket extends EventEmitter {
             }
 
             if (statusCode !== 101) {
+                const reason = `Unexpected status code: ${statusCode}`;
                 this.socket?.destroy();
+                this.socket = null;
                 switch (statusCode) {
                     case 401:
                         this.emit("debug", "Authentication failed, please check your credentials.");
@@ -128,6 +130,8 @@ export class WebSocket extends EventEmitter {
                     default:
                         this.emit("debug", `Unexpected status code: ${statusCode}`);
                 }
+                this.emit("error", { error: new Error(reason) });
+                this.emit("close", { code: 1006, reason });
             }
         });
 
@@ -317,7 +321,11 @@ export class WebSocket extends EventEmitter {
         switch (opcode) {
             case 0x0:
             case 0x1:
-            case 0x2:
+                if (opcode === 0x0 && this.fragmentedOpCode === null) {
+                    this.emit("error", { error: new Error("Unexpected continuation frame without a fragmented message") });
+                    this.close(1002, "Unexpected continuation frame");
+                    return;
+                }
                 if (opcode !== 0x0 && this.fragmentedOpCode !== null) {
                     this.emit("error", { error: new Error("Unexpected new data frame during fragmentation") });
                     this.close(1002, "Unexpected data frame");
@@ -337,11 +345,17 @@ export class WebSocket extends EventEmitter {
                 }
                 break;
 
-            case 0x8:
+            case 0x8: {
                 const code = payload.length >= 2 ? payload.readUInt16BE(0) : 1000;
                 const reason = payload.length > 2 ? payload.slice(2).toString() : "";
+                if (this.connected && this.netSocket) {
+                    const reply = Buffer.alloc(2);
+                    reply.writeUInt16BE(code, 0);
+                    this.sendFrame(0x8, reply);
+                }
                 this.handleClose(code, reason);
                 break;
+            }
 
             case 0x9:
                 this.sendFrame(0xa, payload);
@@ -390,7 +404,8 @@ export class WebSocket extends EventEmitter {
 
     public send(data: string | Buffer) {
         if (isBun) {
-            if (this.socket?.readyState === this.socket.OPEN) {
+            const openState = this.socket?.OPEN;
+            if (openState !== undefined && this.socket.readyState === openState) {
                 this.socket.send(data);
             }
             return;
