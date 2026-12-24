@@ -248,6 +248,9 @@ class Rest {
         });
         return res ? (0, Util_1.normalizeNodeLinkResponse)(res, res.loadType) : null;
     }
+    async getLyrics(encodedTrack, lang) {
+        return this.loadLyrics(encodedTrack, lang);
+    }
     async loadChapters(encodedTrack) {
         if (!this.node.isNodeLink) {
             throw (0, Util_1.nodeLinkOnlyError)("chapters");

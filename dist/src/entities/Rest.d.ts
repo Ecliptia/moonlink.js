@@ -42,6 +42,7 @@ export declare class Rest {
     updateMixLayerVolume(guildId: string, mixId: string, volume: number): Promise<void>;
     removeMixLayer(guildId: string, mixId: string): Promise<void>;
     loadLyrics(encodedTrack: string, lang?: string): Promise<NodeLinkResponse<ILyricsData | Record<string, any>> | null>;
+    getLyrics(encodedTrack: string, lang?: string): Promise<NodeLinkResponse<ILyricsData | Record<string, any>> | null>;
     loadChapters(encodedTrack: string): Promise<NodeLinkResponse<IChapter[]> | null>;
     loadMeaning(encodedTrack: string, lang?: string): Promise<NodeLinkResponse<IMeaningResponse | Record<string, any>> | null>;
     getConnectionStatus(): Promise<NodeLinkResponse<INodeConnectionStatus> | null>;

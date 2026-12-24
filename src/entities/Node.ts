@@ -276,6 +276,13 @@ export class Node {
     return this.rest.loadLyrics(encoded, lang);
   }
 
+  public async getLyrics(
+    track: string | ITrack | Track | { encoded?: string },
+    lang?: string
+  ): Promise<NodeLinkResponse<ILyricsData | Record<string, any>> | null> {
+    return this.loadLyrics(track, lang);
+  }
+
   /** NodeLink-only feature. See https://github.com/PerformanC/NodeLink */
   public async loadDirectStream(
     track: string | ITrack | Track | { encoded?: string },

@@ -292,6 +292,10 @@ export class Rest {
         return res ? normalizeNodeLinkResponse(res, res.loadType) : null;
     }
 
+    public async getLyrics(encodedTrack: string, lang?: string): Promise<NodeLinkResponse<ILyricsData | Record<string, any>> | null> {
+        return this.loadLyrics(encodedTrack, lang);
+    }
+
     /** NodeLink-only feature. See https://github.com/PerformanC/NodeLink */
     public async loadChapters(encodedTrack: string): Promise<NodeLinkResponse<IChapter[]> | null> {
         if (!this.node.isNodeLink) {

@@ -92,6 +92,9 @@ class Node {
         }
         return this.rest.loadLyrics(encoded, lang);
     }
+    async getLyrics(track, lang) {
+        return this.loadLyrics(track, lang);
+    }
     async loadDirectStream(track, volume, position, filters) {
         const encoded = typeof track === "string" ? track : track?.encoded;
         if (!encoded) {
