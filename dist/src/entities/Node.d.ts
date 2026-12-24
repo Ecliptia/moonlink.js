@@ -162,6 +162,9 @@ export declare class Node {
     loadLyrics(track: string | ITrack | Track | {
         encoded?: string;
     }, lang?: string): Promise<NodeLinkResponse<ILyricsData | Record<string, any>> | null>;
+    getLyrics(track: string | ITrack | Track | {
+        encoded?: string;
+    }, lang?: string): Promise<NodeLinkResponse<ILyricsData | Record<string, any>> | null>;
     loadDirectStream(track: string | ITrack | Track | {
         encoded?: string;
     }, volume?: number, position?: number, filters?: IFilters | Record<string, any>): Promise<{
