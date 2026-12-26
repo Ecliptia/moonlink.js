@@ -77,7 +77,10 @@ class NodeManager {
                 if (!node.stats)
                     return true;
                 const cpuLoad = node.stats.cpu.systemLoad * 100;
-                const memoryUsage = (node.stats.memory.used / node.stats.memory.allocated) * 100;
+                const totalMemory = node.stats.memory.reservable > 0
+                    ? node.stats.memory.reservable
+                    : node.stats.memory.allocated;
+                const memoryUsage = totalMemory > 0 ? (node.stats.memory.used / totalMemory) * 100 : 0;
                 const isHealthy = cpuLoad < (nodeOptions.maxCpuLoad ?? 80) && memoryUsage < (nodeOptions.maxMemoryUsage ?? 90);
                 if (!isHealthy) {
                     this.manager.emit("debug", `Moonlink.js > NodeManager#findNode: Node ${node.identifier} is unhealthy. CPU: ${cpuLoad.toFixed(2)}%, Memory: ${memoryUsage.toFixed(2)}%`);
