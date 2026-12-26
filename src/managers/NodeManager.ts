@@ -90,7 +90,10 @@ export class NodeManager {
             const healthyNodes = nodes.filter(node => {
                 if (!node.stats) return true;
                 const cpuLoad = node.stats.cpu.systemLoad * 100;
-                const memoryUsage = (node.stats.memory.used / node.stats.memory.allocated) * 100;
+                const totalMemory = node.stats.memory.reservable > 0
+                    ? node.stats.memory.reservable
+                    : node.stats.memory.allocated;
+                const memoryUsage = totalMemory > 0 ? (node.stats.memory.used / totalMemory) * 100 : 0;
                 
                 const isHealthy = cpuLoad < (nodeOptions.maxCpuLoad ?? 80) && memoryUsage < (nodeOptions.maxMemoryUsage ?? 90);
                 if (!isHealthy) {
